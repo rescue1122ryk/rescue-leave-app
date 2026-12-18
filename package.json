@@ -1,0 +1,11 @@
+{
+  "name": "rescue1122-leave",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rescue 1122 Leave and Short Leave app",
+  "dependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/cli": "^6.1.0",
+    "@capacitor/core": "^6.1.0"
+  }
+}
