@@ -117,7 +117,7 @@ const $ = id => document.getElementById(id);
 let curType = null;
 
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} }
-function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2600); }
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), Math.min(9000, 2600 + m.length * 45)); }
 function show(id) { ['setup','home','form'].forEach(s => $(s).classList.toggle('hide', s !== id)); window.scrollTo(0, 0); if (id === 'home') { renderWho(); loadMine(); } }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmtDate(d) { if (!d) return ''; const p = d.split('-'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : d; }
@@ -130,10 +130,14 @@ function device() {
 function profile() { try { return JSON.parse(ls('profile') || 'null'); } catch (e) { return null; } }
 
 async function api(action, query, body) {
-  const url = BASE + 'api.php?action=' + action + '&key=' + encodeURIComponent(KEY) + (query || '');
+  // i=1: kuch free hostings ki bot-protection se guzarne ke liye
+  const url = BASE + 'api.php?i=1&action=' + action + '&key=' + encodeURIComponent(KEY) + (query || '');
   const opt = body ? { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) } : {};
   const r = await fetch(url, opt);
-  const j = await r.json();
+  const txt = await r.text();
+  let j;
+  try { j = JSON.parse(txt); }
+  catch (e) { throw new Error('Hosting ne JSON ki jagah page diya (bot-protection): ' + txt.replace(/\s+/g, ' ').slice(0, 150)); }
   if (!r.ok) throw new Error(j.error || 'Server error');
   return j;
 }
