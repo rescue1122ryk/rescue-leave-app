@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ur">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -31,6 +31,7 @@
   .req .t { font-weight:600; } .req .s { font-size:13px; color:var(--mute); margin-top:2px; }
   .badge { float:right; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--warn); }
   .req.approved .badge { color:var(--ok); } .req.rejected .badge { color:var(--bad); }
+  .del { margin-top:8px; padding:7px 14px; border:1px solid var(--bad); background:#fff; color:var(--bad); border-radius:7px; font-size:14px; font-weight:600; }
   .note { font-size:13px; color:var(--mute); margin:8px 2px; }
   .hide { display:none; }
   #toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#222; color:#fff; padding:11px 18px; border-radius:22px; font-size:14px; opacity:0; transition:opacity .25s; pointer-events:none; max-width:90%; text-align:center; z-index:20; }
@@ -40,23 +41,24 @@
 </head>
 <body>
 
-<!-- ============ SETUP (sirf pehli baar) ============ -->
+<!-- ============ SETUP (first time only) ============ -->
 <section id="setup" class="hide">
-  <div class="bar"><h1>Pehli baar setup</h1></div>
+  <div class="bar"><h1>First-time setup</h1></div>
   <div class="wrap">
-    <div class="note">Aap ka data sirf ek baar likhna hai. Iske baad har leave par sirf date aur wajah poochi jaye gi.</div>
-    <label>Employee Code</label>
-    <div class="row"><div><input id="s_code" inputmode="text" placeholder="e.g. 12345"></div>
-      <div style="flex:0 0 120px"><button class="btn" style="margin:0;padding:12px;background:var(--pri)" onclick="lookup()">Server se lao</button></div></div>
+    <div class="note">Enter your employee code and the last 4 digits of your mobile number, then tap "Fetch my data". Check your details: if something is wrong, correct it and tap Save. Your changes are saved on this phone and in the Google Sheet. After this, each leave only asks for the date, reason and time.</div>
+    <label>Employee Code</label><input id="s_code" placeholder="e.g. MR-1729" autocapitalize="characters">
+    <label>Last 4 digits of your mobile number</label>
+    <div class="row"><div><input id="s_last4" inputmode="numeric" maxlength="4" placeholder="e.g. 5083"></div>
+      <div style="flex:0 0 140px"><button class="btn" id="s_fetch" style="margin:0;padding:12px;background:var(--pri)" onclick="fetchProfile()">Fetch my data</button></div></div>
     <label>Name of Applicant</label><input id="s_name">
     <label>Father's Name</label><input id="s_father">
     <label>Designation</label><input id="s_designation">
     <label>Place of Duty</label><input id="s_place">
     <label>Employee status</label>
-    <select id="s_status"><option>Regular</option><option>Contract</option><option>Daily Wages</option><option>Other</option></select>
+    <select id="s_status"><option>Permanent</option><option>Contractual</option><option>N/A</option></select>
     <label>Contact Number</label><input id="s_contact" inputmode="tel">
-    <button class="btn" onclick="saveProfile()">Save karen</button>
-    <button class="btn sec hide" id="s_cancel" onclick="show('home')">Wapas</button>
+    <button class="btn" id="s_save" onclick="saveProfile()">Save</button>
+    <button class="btn sec hide" id="s_cancel" onclick="show('home')">Back</button>
   </div>
 </section>
 
@@ -65,18 +67,18 @@
   <div class="bar"><h1>Rescue 1122 &mdash; Leave</h1><button onclick="editProfile()">Profile</button></div>
   <div class="wrap">
     <div class="who" id="who"></div>
-    <button class="big" onclick="openForm('casual_control')">Casual Leave (Control)<small>Control Room staff ke liye</small></button>
-    <button class="big alt" onclick="openForm('casual_operational')">Casual Leave (Operational)<small>Operational staff ke liye</small></button>
-    <button class="big alt2" onclick="openForm('short')">Short Leave<small>Mahine mein 2 short leave</small></button>
-    <h2>Meri requests</h2>
-    <div id="mine"><div class="note">Load ho raha hai...</div></div>
+    <button class="big" onclick="openForm('casual_control')">Casual Leave (Control)<small>For control room staff</small></button>
+    <button class="big alt" onclick="openForm('casual_operational')">Casual Leave (Operational)<small>For operational staff</small></button>
+    <button class="big alt2" onclick="openForm('short')">Short Leave<small>2 short leaves allowed per month</small></button>
+    <h2>My requests</h2>
+    <div id="mine"><div class="note">Loading...</div></div>
     <button class="btn sec" onclick="loadMine()">Refresh</button>
   </div>
 </section>
 
 <!-- ============ FORM ============ -->
 <section id="form" class="hide">
-  <div class="bar"><h1 id="f_title">Leave</h1><button onclick="show('home')">Band</button></div>
+  <div class="bar"><h1 id="f_title">Leave</h1><button onclick="show('home')">Close</button></div>
   <div class="wrap">
     <div class="who" id="f_who"></div>
 
@@ -89,11 +91,11 @@
     </div>
 
     <div id="g_shift" class="hide"><label>Shift</label>
-      <select id="f_shift"><option value="">-- chunain --</option><option>Morning</option><option>Evening</option><option>Night</option></select></div>
+      <select id="f_shift"><option value="">-- select --</option><option>Morning</option><option>Evening</option><option>Night</option></select></div>
 
     <label>Reason</label><textarea id="f_reason"></textarea>
 
-    <div id="g_addr"><label>Address if to proceed outside the city (agar bahar jana ho)</label><input id="f_address"></div>
+    <div id="g_addr"><label>Address if proceeding outside the city</label><input id="f_address"></div>
 
     <div id="g_rel">
       <h2>Duty Arrangement (Reliever)</h2>
@@ -102,8 +104,8 @@
       <div class="rel"><label>Reliever 3 &mdash; Name</label><input id="r2n"><label>Designation</label><input id="r2d"></div>
     </div>
 
-    <button class="btn" id="f_send" onclick="submitForm()">PC par bhejen (print ke liye)</button>
-    <div class="note">Request PC par approve hone ke baad hi print hogi. Status "Meri requests" mein nazar aaye ga.</div>
+    <button class="btn" id="f_send" onclick="submitForm()">Send to PC for printing</button>
+    <div class="note">The form is printed only after it is approved on the PC. You can follow its status under "My requests".</div>
   </div>
 </section>
 
@@ -111,7 +113,7 @@
 
 <script>
 const API_URL = (window.CFG && CFG.API_URL) || '';
-const KEY  = (window.CFG && CFG.APP_KEY) || '';
+const KEY = (window.CFG && CFG.APP_KEY) || '';
 const TITLES = { casual_control:'Casual Leave (Control)', casual_operational:'Casual Leave (Operational)', short:'Short Leave' };
 const $ = id => document.getElementById(id);
 let curType = null;
@@ -130,46 +132,68 @@ function device() {
 function profile() { try { return JSON.parse(ls('profile') || 'null'); } catch (e) { return null; } }
 
 async function api(action, query, body) {
-  if (!API_URL || API_URL.indexOf('YAHAN') >= 0) throw new Error('config.js mein API_URL nahi likha');
+  if (!API_URL || API_URL.indexOf('PASTE') >= 0) throw new Error('API_URL is missing in config.js');
   const url = API_URL + (API_URL.indexOf('?') < 0 ? '?' : '&') + 'action=' + action + '&key=' + encodeURIComponent(KEY)
     + (query || '') + (body ? '&d=' + encodeURIComponent(JSON.stringify(body)) : '');
   const r = await fetch(url);
   const txt = await r.text();
   let j;
   try { j = JSON.parse(txt); }
-  catch (e) { throw new Error('Server ka jawab theek nahi: ' + txt.replace(/\s+/g, ' ').slice(0, 150)); }
+  catch (e) { throw new Error('Invalid server response: ' + txt.replace(/\s+/g, ' ').slice(0, 150)); }
   if (j.error) throw new Error(j.error);
   return j;
 }
 
 /* ---------- profile ---------- */
-async function lookup() {
-  const code = $('s_code').value.trim();
-  if (!code) return toast('Pehle employee code likhen');
-  try {
-    const j = await api('employee', '&code=' + encodeURIComponent(code));
-    if (!j.found) return toast('Server par yeh code nahi mila, haath se likh dein');
-    const e = j.emp;
-    $('s_name').value = e.name || ''; $('s_father').value = e.father || '';
-    $('s_designation').value = e.designation || ''; $('s_place').value = e.place || '';
-    if (e.status) $('s_status').value = e.status;
-    $('s_contact').value = e.contact || '';
-    toast('Data aa gaya');
-  } catch (e) { toast('Server se rabta nahi hua'); }
+let joining = '', joiningFor = '', snap = '';
+const pkey = p => [p.name, p.father, p.designation, p.place, p.status, p.contact].join('|');
+function setSelect(id, v) {
+  const el = $(id);
+  if (v && ![...el.options].some(o => o.value === v)) el.add(new Option(v, v));
+  el.value = v || el.options[0].value;
 }
-function saveProfile() {
-  const p = { code:$('s_code').value.trim(), name:$('s_name').value.trim(), father:$('s_father').value.trim(),
+function readForm() {
+  return { code:$('s_code').value.trim(), name:$('s_name').value.trim(), father:$('s_father').value.trim(),
     designation:$('s_designation').value.trim(), place:$('s_place').value.trim(),
     status:$('s_status').value, contact:$('s_contact').value.trim() };
-  if (!p.code || !p.name || !p.designation) return toast('Code, naam aur designation zaroori hain');
+}
+async function fetchProfile() {
+  const code = $('s_code').value.trim(), last4 = $('s_last4').value.trim();
+  if (!code) return toast('Enter your employee code');
+  if (!/^\d{4}$/.test(last4)) return toast('Enter the last 4 digits of your mobile number');
+  const b = $('s_fetch'); b.disabled = true; b.textContent = 'Fetching...';
+  try {
+    const e = (await api('employee', '&code=' + encodeURIComponent(code) + '&last4=' + encodeURIComponent(last4))).emp;
+    $('s_code').value = e.code || code; $('s_name').value = e.name || ''; $('s_father').value = e.father || '';
+    $('s_designation').value = e.designation || ''; $('s_place').value = e.place || '';
+    setSelect('s_status', e.status); $('s_contact').value = e.contact || '';
+    joining = e.joining || ''; joiningFor = $('s_code').value; snap = pkey(readForm());
+    toast('Data loaded. Please check it, then tap Save');
+  } catch (err) { toast(err.message); }
+  b.disabled = false; b.textContent = 'Fetch my data';
+}
+async function saveProfile() {
+  const p = readForm();
+  if (!p.code || !p.name || !p.designation) return toast('Employee code, name and designation are required');
+  // the date of appointment belongs to the fetched employee only
+  p.joining = joiningFor.toLowerCase() === p.code.toLowerCase() ? joining : '';
   ls('profile', JSON.stringify(p));
-  toast('Save ho gaya'); show('home');
+  const last4 = $('s_last4').value.trim();
+  if (/^\d{4}$/.test(last4) && pkey(p) !== snap) {
+    const b = $('s_save'); b.disabled = true;
+    try { await api('update_employee', '', { code:p.code, last4, emp:p }); toast('Saved on this phone and in the Google Sheet'); }
+    catch (e) { toast('Saved on this phone only. Google Sheet was not updated: ' + e.message); }
+    b.disabled = false;
+  } else if (/^\d{4}$/.test(last4)) toast('Saved');
+  else toast('Saved on this phone only. To also update the Google Sheet, enter the last 4 digits of your mobile number');
+  show('home');
 }
 function editProfile() {
   const p = profile() || {};
-  $('s_code').value = p.code || ''; $('s_name').value = p.name || ''; $('s_father').value = p.father || '';
+  $('s_code').value = p.code || ''; $('s_last4').value = ''; $('s_name').value = p.name || ''; $('s_father').value = p.father || '';
   $('s_designation').value = p.designation || ''; $('s_place').value = p.place || '';
-  $('s_status').value = p.status || 'Regular'; $('s_contact').value = p.contact || '';
+  setSelect('s_status', p.status || 'Permanent'); $('s_contact').value = p.contact || '';
+  joining = p.joining || ''; joiningFor = p.code || ''; snap = '';
   $('s_cancel').classList.remove('hide'); show('setup');
 }
 function renderWho() {
@@ -199,33 +223,43 @@ async function submitForm() {
   const p = profile(); const short = curType === 'short';
   const f = { from:$('f_from').value, days:$('f_days').value, reason:$('f_reason').value.trim(),
     address:$('f_address').value.trim(), shift:$('f_shift').value, t_from:$('f_tfrom').value, t_to:$('f_tto').value, relievers:[] };
-  if (!f.from) return toast('Date likhen');
-  if (!f.reason) return toast('Wajah likhen');
-  if (short && (!f.t_from || !f.t_to)) return toast('Time (From / To) likhen');
-  if (!short && (!f.days || +f.days < 1)) return toast('Din likhen');
-  if (curType === 'casual_operational' && !f.shift) return toast('Shift chunain');
+  if (!f.from) return toast('Please enter the date');
+  if (!f.reason) return toast('Please enter the reason');
+  if (short && (!f.t_from || !f.t_to)) return toast('Please enter the time (From / To)');
+  if (!short && (!f.days || +f.days < 1)) return toast('Please enter the number of days');
+  if (curType === 'casual_operational' && !f.shift) return toast('Please select the shift');
   if (!short) for (let i = 0; i < 3; i++) {
     const n = $('r' + i + 'n').value.trim(), d = $('r' + i + 'd').value.trim();
     if (n || d) f.relievers.push({ name:n, design:d });
   }
-  const btn = $('f_send'); btn.disabled = true; btn.textContent = 'Bhej raha hun...';
+  const btn = $('f_send'); btn.disabled = true; btn.textContent = 'Sending...';
   try {
     await api('submit', '', { type:curType, emp:p, f, device:device() });
-    toast('PC par bhej di gayi'); show('home');
-  } catch (e) { toast('Nahi gayi: ' + e.message); }
-  btn.disabled = false; btn.textContent = 'PC par bhejen (print ke liye)';
+    toast('Sent to PC'); show('home');
+  } catch (e) { toast('Failed: ' + e.message); }
+  btn.disabled = false; btn.textContent = 'Send to PC for printing';
 }
 
-/* ---------- meri requests ---------- */
+/* ---------- my requests ---------- */
 async function loadMine() {
   try {
     const j = await api('my', '&device=' + encodeURIComponent(device()));
-    if (!j.list.length) { $('mine').innerHTML = '<div class="note">Abhi koi request nahi.</div>'; return; }
+    if (!j.list.length) { $('mine').innerHTML = '<div class="note">No requests yet.</div>'; return; }
     $('mine').innerHTML = j.list.map(r =>
       '<div class="req ' + r.status + '"><span class="badge">' + r.status + '</span><div class="t">' + TITLES[r.type] + '</div>' +
-      '<div class="s">' + fmtDate(r.from) + (r.type === 'short' ? '' : ' &middot; ' + esc(r.days) + ' din') + '</div>' +
-      (r.remark ? '<div class="s">Wajah: ' + esc(r.remark) + '</div>' : '') + '</div>').join('');
-  } catch (e) { $('mine').innerHTML = '<div class="note">Internet / server ka masla.</div>'; }
+      '<div class="s">' + fmtDate(r.from) + (r.type === 'short' ? '' : ' &middot; ' + esc(r.days) + ' day(s)') + '</div>' +
+      (r.remark ? '<div class="s">Reason: ' + esc(r.remark) + '</div>' : '') +
+      '<button class="del" onclick="delMine(\'' + esc(r.id) + '\')">Delete</button></div>').join('');
+  } catch (e) { $('mine').innerHTML = '<div class="note">Internet or server problem.</div>'; }
+}
+
+async function delMine(id) {
+  if (!confirm('Delete this request? It will also be removed from the PC.')) return;
+  try {
+    await api('delete', '', { id, device:device() });
+    toast('Deleted');
+    loadMine();
+  } catch (e) { toast('Could not delete: ' + e.message); }
 }
 
 /* ---------- start ---------- */
