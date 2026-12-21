@@ -18,7 +18,7 @@
   .who b { font-size:17px; } .who div { color:var(--mute); font-size:14px; margin-top:3px; }
   .big { display:block; width:100%; padding:18px; margin-bottom:10px; border:0; border-radius:12px; background:var(--pri); color:#fff; font-size:17px; font-weight:600; text-align:left; }
   .big small { display:block; font-weight:400; opacity:.85; font-size:13px; margin-top:3px; }
-  .big.alt { background:#0f7a6b; } .big.alt2 { background:#7b4bb3; }
+  .big.alt { background:#0f7a6b; } .big.alt2 { background:#7b4bb3; } .big.alt3 { background:#c26a00; }
   h2 { font-size:16px; margin:18px 2px 8px; }
   label { display:block; font-size:13px; color:var(--mute); margin:12px 2px 4px; }
   input, textarea, select { width:100%; padding:12px; font-size:16px; border:1px solid var(--line); border-radius:9px; background:#fff; font-family:inherit; }
@@ -32,6 +32,12 @@
   .badge { float:right; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--warn); }
   .req.approved .badge { color:var(--ok); } .req.rejected .badge { color:var(--bad); }
   .del { margin-top:8px; padding:7px 14px; border:1px solid var(--bad); background:#fff; color:var(--bad); border-radius:7px; font-size:14px; font-weight:600; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 12px; }
+  .chip { background:#fff; border:1px solid var(--line); border-radius:16px; padding:4px 11px; font-size:13px; }
+  .chip b { color:var(--pri); }
+  .ecrow { display:flex; align-items:center; gap:10px; border-left-color:#c26a00; }
+  .ecrow .n { font-size:18px; font-weight:700; flex:1; }
+  .ecrow .del { margin:0; }
   .note { font-size:13px; color:var(--mute); margin:8px 2px; }
   .hide { display:none; }
   #toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#222; color:#fff; padding:11px 18px; border-radius:22px; font-size:14px; opacity:0; transition:opacity .25s; pointer-events:none; max-width:90%; text-align:center; z-index:20; }
@@ -70,6 +76,7 @@
     <button class="big" onclick="openForm('casual_control')">Casual Leave (Control)<small>For control room staff</small></button>
     <button class="big alt" onclick="openForm('casual_operational')">Casual Leave (Operational)<small>For operational staff</small></button>
     <button class="big alt2" onclick="openForm('short')">Short Leave<small>2 short leaves allowed per month</small></button>
+    <button class="big alt3" onclick="openEc()">EC Saver<small>Save your EC numbers by type and date</small></button>
     <h2>My requests</h2>
     <div id="mine"><div class="note">Loading...</div></div>
     <button class="btn sec" onclick="loadMine()">Refresh</button>
@@ -109,6 +116,24 @@
   </div>
 </section>
 
+<!-- ============ EC SAVER ============ -->
+<section id="ec" class="hide">
+  <div class="bar"><h1>EC Saver</h1><button onclick="show('home')">Close</button></div>
+  <div class="wrap">
+    <label>Date</label><input type="date" id="ec_date" onchange="renderEc()">
+    <label>EC Type</label>
+    <select id="ec_type"><option value="">-- select EC type --</option></select>
+    <label>EC Number</label>
+    <input id="ec_num" inputmode="numeric" maxlength="12" placeholder="Enter EC number">
+    <button class="btn" onclick="saveEc()">Save</button>
+    <button class="btn sec" onclick="$('ec_num').value='';$('ec_num').focus()">Clear</button>
+    <h2 id="ec_title"></h2>
+    <div class="chips" id="ec_chips"></div>
+    <div id="ec_list"></div>
+    <div class="note">EC numbers are saved on this phone only. The same EC number cannot be saved twice in the same month.</div>
+  </div>
+</section>
+
 <div id="toast"></div>
 
 <script>
@@ -120,7 +145,7 @@ let curType = null;
 
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} }
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), Math.min(9000, 2600 + m.length * 45)); }
-function show(id) { ['setup','home','form'].forEach(s => $(s).classList.toggle('hide', s !== id)); window.scrollTo(0, 0); if (id === 'home') { renderWho(); loadMine(); } }
+function show(id) { ['setup','home','form','ec'].forEach(s => $(s).classList.toggle('hide', s !== id)); window.scrollTo(0, 0); if (id === 'home') { renderWho(); loadMine(); } }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmtDate(d) { if (!d) return ''; const p = d.split('-'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : d; }
 
@@ -260,6 +285,57 @@ async function delMine(id) {
     toast('Deleted');
     loadMine();
   } catch (e) { toast('Could not delete: ' + e.message); }
+}
+
+/* ---------- EC saver (records stay on this phone) ---------- */
+const EC_TYPES = ['RC', 'ME', 'FO', 'WR', 'RO', 'OO', 'REF'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function pktToday() { return new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 10); }
+function ecAll() { try { const a = JSON.parse(ls('ec_records') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function ecStore(a) { const v = JSON.stringify(a); ls('ec_records', v); return ls('ec_records') === v; }
+
+function openEc() {
+  const sel = $('ec_type');
+  if (sel.options.length === 1) EC_TYPES.forEach(t => sel.add(new Option(t, t)));
+  $('ec_date').max = pktToday();
+  $('ec_date').value = pktToday();
+  $('ec_num').value = '';
+  renderEc();
+  show('ec');
+}
+
+function saveEc() {
+  const date = $('ec_date').value, type = $('ec_type').value, num = $('ec_num').value.replace(/\D/g, '');
+  if (!date) return toast('Select the date');
+  if (date > pktToday()) return toast('The date cannot be in the future');
+  if (!type) return toast('Select the EC type');
+  if (!num) return toast('Enter the EC number');
+  const all = ecAll();
+  if (all.some(r => r.date.slice(0, 7) === date.slice(0, 7) && r.num === num)) return toast('This record is already saved');
+  all.push({ id:'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), type, num, date });
+  if (!ecStore(all)) return toast('Could not save on this phone');
+  $('ec_num').value = '';
+  toast('Saved');
+  renderEc();
+}
+
+function delEc(id) {
+  const all = ecAll(), r = all.find(x => x.id === id); if (!r) return;
+  if (!confirm('Delete EC ' + r.num + ' (' + r.type + ')?')) return;
+  if (!ecStore(all.filter(x => x.id !== id))) return toast('Could not delete');
+  toast('Deleted'); renderEc();
+}
+
+function renderEc() {
+  const d = $('ec_date').value || pktToday(), ym = d.slice(0, 7);
+  const rows = ecAll().filter(r => r.date.slice(0, 7) === ym)
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? 1 : -1)));
+  $('ec_title').textContent = 'Saved in ' + MONTHS[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4) + ' \u2014 Total EC: ' + rows.length;
+  $('ec_chips').innerHTML = EC_TYPES.map(t => '<span class="chip">' + t + ' <b>' + rows.filter(r => r.type === t).length + '</b></span>').join('');
+  $('ec_list').innerHTML = rows.length ? rows.map(r =>
+    '<div class="req ecrow"><span class="n">' + esc(r.num) + '</span><span class="s">' + esc(r.type) + ' &middot; ' + fmtDate(r.date) +
+    '</span><button class="del" onclick="delEc(\'' + esc(r.id) + '\')">Delete</button></div>').join('')
+    : '<div class="note">No EC saved in this month yet.</div>';
 }
 
 /* ---------- start ---------- */
