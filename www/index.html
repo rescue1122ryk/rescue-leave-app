@@ -3,59 +3,187 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#0b5cad">
+<meta name="theme-color" content="#10263B">
 <title>Rescue 1122 Leave</title>
 <script src="config.js"></script>
 <style>
-  :root { --pri:#0b5cad; --bg:#eef2f7; --ink:#1b2430; --mute:#6b7785; --line:#d5dde6; --ok:#1a8f4c; --bad:#c62f2f; --warn:#b7791f; }
+  :root {
+    --ink:#10263B; --hv:#FFC107; --paper:#EEF1F5; --surface:#fff; --steel:#5A6B7C; --line:#D6DDE5;
+    --red:#C62828; --green:#1B7F4B; --amber:#946200; --tint:#E4EAF1;
+    --h1:#D9E4EF; --h2:#9DB7D0; --h3:#4F7396; --h4:#10263B;
+    --font: Roboto, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { margin:0; font-family:Roboto, Arial, sans-serif; background:var(--bg); color:var(--ink); }
-  .bar { background:var(--pri); color:#fff; padding:14px 16px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:5; }
-  .bar h1 { font-size:17px; margin:0; flex:1; }
-  .bar button { background:rgba(255,255,255,.18); border:0; color:#fff; padding:7px 12px; border-radius:6px; font-size:14px; }
-  .wrap { padding:14px; max-width:560px; margin:0 auto; }
-  .who { background:#fff; border-radius:12px; padding:14px; margin-bottom:14px; border:1px solid var(--line); }
-  .who b { font-size:17px; } .who div { color:var(--mute); font-size:14px; margin-top:3px; }
-  .big { display:block; width:100%; padding:18px; margin-bottom:10px; border:0; border-radius:12px; background:var(--pri); color:#fff; font-size:17px; font-weight:600; text-align:left; }
-  .big small { display:block; font-weight:400; opacity:.85; font-size:13px; margin-top:3px; }
-  .big.alt { background:#0f7a6b; } .big.alt2 { background:#7b4bb3; } .big.alt3 { background:#c26a00; }
-  h2 { font-size:16px; margin:18px 2px 8px; }
-  label { display:block; font-size:13px; color:var(--mute); margin:12px 2px 4px; }
-  input, textarea, select { width:100%; padding:12px; font-size:16px; border:1px solid var(--line); border-radius:9px; background:#fff; font-family:inherit; }
-  textarea { min-height:80px; resize:vertical; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; font-family:var(--font); background:var(--paper); color:var(--ink); font-size:16px; line-height:1.35; }
+  button, input, select, textarea { font-family:inherit; }
+  button { cursor:pointer; }
+  :focus-visible { outline:3px solid var(--hv); outline-offset:2px; }
+  .hide { display:none !important; }
+  .ic { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+
+  /* ---------- top bars ---------- */
+  .bar { background:var(--ink); color:#fff; padding:12px 14px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:5; }
+  .bar h1 { font-size:18px; font-weight:700; margin:0; flex:1; letter-spacing:.2px; }
+  .ghost { background:rgba(255,255,255,.14); border:0; color:#fff; padding:8px 13px; border-radius:8px; font-size:14px; font-weight:600; min-height:38px; }
+
+  /* ---------- home ---------- */
+  .hero { background:var(--ink); color:#fff; }
+  .hero-top { display:flex; align-items:center; justify-content:space-between; padding:14px 16px 0; }
+  .brand { font-size:14px; font-weight:600; color:var(--hv); letter-spacing:.3px; }
+  .who { padding:14px 16px 22px; }
+  .who b { display:block; font-size:28px; font-weight:800; line-height:1.1; letter-spacing:-.2px; }
+  .who span { display:block; font-size:14px; color:#B8C6D6; margin-top:5px; }
+  .stripe { height:12px; background:repeating-linear-gradient(135deg, var(--hv) 0 12px, var(--ink) 12px 24px); }
+  .wrap { padding:16px; max-width:560px; margin:0 auto; }
+  h2 { font-size:16px; font-weight:700; margin:22px 2px 8px; }
+  .wrap > h2:first-child { margin-top:4px; }
+
+  .ec-tile { display:block; width:100%; text-align:left; background:var(--surface); border:1px solid var(--line); border-left:8px solid var(--hv); border-radius:14px; padding:16px; color:var(--ink); }
+  .ec-tile .t { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:800; }
+  .ec-tile .t svg { color:var(--ink); }
+  .ec-tile .go { margin-left:auto; color:var(--steel); }
+  .ec-tile .sub { color:var(--steel); font-size:14px; margin:4px 0 0 32px; }
+  .stats { display:flex; flex-wrap:wrap; gap:8px 22px; margin:12px 0 0 32px; font-size:14px; color:var(--steel); align-items:baseline; }
+  .st b { font-size:28px; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums; margin-right:5px; }
+  .st.off { background:var(--tint); color:var(--ink); border-radius:12px; padding:3px 10px; font-weight:600; }
+
+  .list { background:var(--surface); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .row-btn { display:flex; align-items:center; gap:14px; width:100%; text-align:left; background:none; border:0; border-top:1px solid var(--line); padding:14px 16px; color:var(--ink); min-height:64px; }
+  .row-btn:first-child { border-top:0; }
+  .row-btn .sq { width:40px; height:40px; border-radius:10px; background:var(--tint); display:flex; align-items:center; justify-content:center; flex:none; }
+  .row-btn .tx { flex:1; font-size:16px; font-weight:700; }
+  .row-btn .tx small { display:block; font-size:13px; font-weight:400; color:var(--steel); margin-top:1px; }
+  .row-btn .go { color:var(--steel); }
+
+  /* ---------- my requests ---------- */
+  .req { background:var(--surface); border:1px solid var(--line); border-left:6px solid var(--amber); border-radius:10px; padding:12px 14px; margin-bottom:8px; }
+  .req.approved { border-left-color:var(--green); } .req.rejected { border-left-color:var(--red); }
+  .req .t { font-weight:700; } .req .s { font-size:13px; color:var(--steel); margin-top:2px; }
+  .badge { float:right; font-size:13px; font-weight:700; color:var(--amber); }
+  .req.approved .badge { color:var(--green); } .req.rejected .badge { color:var(--red); }
+  .note { font-size:13px; color:var(--steel); margin:8px 2px; }
+
+  /* ---------- forms ---------- */
+  .who-box { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:6px; }
+  .who-box b { font-size:17px; } .who-box div { color:var(--steel); font-size:14px; margin-top:2px; }
+  label { display:block; font-size:14px; font-weight:600; color:var(--ink); margin:14px 2px 5px; }
+  input, textarea, select { width:100%; padding:12px; font-size:16px; border:1.5px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); min-height:48px; }
+  input:focus, textarea:focus, select:focus { border-color:var(--ink); outline:none; box-shadow:0 0 0 3px rgba(255,193,7,.55); }
+  textarea { min-height:84px; resize:vertical; }
   .row { display:flex; gap:10px; } .row > div { flex:1; }
-  .btn { width:100%; padding:14px; margin-top:18px; border:0; border-radius:10px; font-size:17px; font-weight:700; background:var(--ok); color:#fff; }
-  .btn.sec { background:#7a8794; margin-top:8px; }
-  .req { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:8px; border-left:5px solid var(--warn); }
-  .req.approved { border-left-color:var(--ok); } .req.rejected { border-left-color:var(--bad); }
-  .req .t { font-weight:600; } .req .s { font-size:13px; color:var(--mute); margin-top:2px; }
-  .badge { float:right; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--warn); }
-  .req.approved .badge { color:var(--ok); } .req.rejected .badge { color:var(--bad); }
-  .del { margin-top:8px; padding:7px 14px; border:1px solid var(--bad); background:#fff; color:var(--bad); border-radius:7px; font-size:14px; font-weight:600; }
-  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 12px; }
-  .chip { background:#fff; border:1px solid var(--line); border-radius:16px; padding:4px 11px; font-size:13px; }
-  .chip b { color:var(--pri); }
-  .ecrow { display:flex; align-items:center; gap:10px; border-left-color:#c26a00; }
-  .ecrow .n { font-size:18px; font-weight:700; flex:1; }
-  .ecrow .del { margin:0; }
-  .note { font-size:13px; color:var(--mute); margin:8px 2px; }
-  .hide { display:none; }
-  #toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#222; color:#fff; padding:11px 18px; border-radius:22px; font-size:14px; opacity:0; transition:opacity .25s; pointer-events:none; max-width:90%; text-align:center; z-index:20; }
+  .btn { display:block; width:100%; padding:14px; margin-top:18px; border:0; border-radius:12px; font-size:17px; font-weight:700; background:var(--ink); color:#fff; min-height:52px; }
+  .btn.sec { background:transparent; color:var(--ink); border:1.5px solid var(--line); margin-top:8px; }
+  .btn.hv { background:var(--hv); color:var(--ink); }
+  .btn:disabled { opacity:.6; }
+  .rel { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:2px 12px 14px; margin-top:10px; }
+  .del { margin-top:0; padding:6px 12px; border:1.5px solid var(--red); background:#fff; color:var(--red); border-radius:8px; font-size:13px; font-weight:700; min-height:34px; }
+  .req .del { margin-top:8px; }
+
+  /* ---------- EC Saver ---------- */
+  .status { padding:9px 16px; font-size:13px; display:flex; align-items:center; gap:8px; background:var(--tint); color:var(--ink); }
+  .status::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--green); flex:none; }
+  .status.busy::before { background:var(--amber); } .status.err::before { background:var(--red); } .status.off::before { background:var(--steel); }
+  .tabs { display:flex; gap:6px; padding:10px 14px 0; max-width:560px; margin:0 auto; }
+  .tab { flex:1; padding:11px 4px; border:1.5px solid var(--line); background:#fff; border-radius:10px; font-size:14px; font-weight:700; color:var(--ink); min-height:46px; }
+  .tab[aria-selected="true"] { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .chips { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+  .chips.two { grid-template-columns:repeat(2, 1fr); }
+  .chip { padding:14px 4px; border:1.5px solid var(--line); background:#fff; border-radius:10px; font-size:18px; font-weight:800; color:var(--ink); min-height:54px; }
+  .chips.two .chip { font-size:15px; font-weight:700; padding:12px 6px; }
+  .chip[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:var(--hv); }
+  .bignum { font-size:30px; font-weight:800; letter-spacing:1px; font-variant-numeric:tabular-nums; min-height:64px; }
+  .banner { background:#FFF4D1; border:1px solid #F0D98A; color:#5B4300; border-radius:10px; padding:10px 12px; font-size:14px; margin-top:12px; }
+  .rec { display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:9px 12px; margin-bottom:6px; }
+  .rec .rn { font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; flex:1; }
+  .rec .rn.offl { font-size:16px; }
+  .rec .rt { font-size:13px; font-weight:800; background:var(--tint); border-radius:8px; padding:3px 9px; }
+  .dh { font-size:13px; font-weight:700; color:var(--steel); margin:14px 2px 6px; }
+
+  /* report */
+  .nav { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .nav button { width:48px; height:48px; border:1.5px solid var(--line); background:#fff; border-radius:10px; font-size:22px; font-weight:700; color:var(--ink); }
+  .nav .m { font-size:19px; font-weight:800; }
+  .sum { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin:12px 0 4px; }
+  .sum div { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13px; color:var(--steel); }
+  .sum b { display:block; font-size:28px; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1.1; }
+  .brow { display:flex; align-items:center; gap:10px; margin:6px 0; }
+  .bl { width:38px; font-weight:800; font-size:15px; }
+  .bt { flex:1; height:14px; background:var(--tint); border-radius:7px; overflow:hidden; }
+  .bf { display:block; height:100%; background:var(--ink); border-radius:0 7px 7px 0; min-width:0; }
+  .bv { width:34px; text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+  .cal { display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; }
+  .wd { text-align:center; font-size:12px; font-weight:700; color:var(--steel); padding-bottom:2px; }
+  .cd { position:relative; aspect-ratio:1/1.05; border-radius:8px; background:#fff; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; }
+  .cd i { position:absolute; top:3px; left:5px; font-size:11px; font-style:normal; color:var(--steel); }
+  .cd b { font-size:17px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .cd.empty { background:none; border:0; }
+  .cd.l1 { background:var(--h1); border-color:var(--h1); } .cd.l2 { background:var(--h2); border-color:var(--h2); }
+  .cd.l3 { background:var(--h3); border-color:var(--h3); color:#fff; } .cd.l4 { background:var(--h4); border-color:var(--h4); color:#fff; }
+  .cd.l3 i, .cd.l4 i { color:#DDE6EF; }
+  .cd.off { background:repeating-linear-gradient(135deg, #FFF4D1 0 6px, #FBE7A1 6px 12px); border-color:#E8CD70; }
+  .cd.off b { font-size:14px; color:#5B4300; }
+  .cd.today { box-shadow:0 0 0 2.5px var(--hv); }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color:var(--steel); margin:8px 2px 0; align-items:center; }
+  .legend span::before { content:""; display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-2px; background:var(--h2); }
+  .legend .lo::before { background:repeating-linear-gradient(135deg, #FFF4D1 0 3px, #FBE7A1 3px 6px); border:1px solid #E8CD70; }
+  .year { display:flex; align-items:flex-end; gap:4px; height:120px; margin-top:6px; }
+  .yc { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:11px; color:var(--steel); }
+  .yc .yb { width:100%; background:var(--h2); border-radius:4px 4px 0 0; min-height:2px; }
+  .yc.cur .yb { background:var(--ink); }
+  .yc .yv { font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; margin-bottom:2px; font-size:11px; }
+
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .tile { position:relative; overflow:hidden; background:var(--ink); color:#fff; border:0; border-radius:14px; padding:16px; text-align:left; min-height:136px; display:flex; flex-direction:column; justify-content:space-between; }
+  .tile::after { content:""; position:absolute; right:-18px; top:-18px; width:64px; height:64px; background:repeating-linear-gradient(135deg, var(--hv) 0 5px, transparent 5px 10px); opacity:.9; }
+  .tile .sq { width:46px; height:46px; border-radius:12px; background:var(--hv); color:var(--ink); display:flex; align-items:center; justify-content:center; }
+  .tile b { display:block; font-size:19px; font-weight:800; }
+  .tile small { display:block; color:#B8C6D6; font-size:13px; margin-top:2px; }
+  .sumcard { display:block; width:100%; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-top:10px; color:var(--ink); }
+  .sumcard .h { display:flex; justify-content:space-between; align-items:baseline; font-weight:800; font-size:16px; }
+  .sumcard .h span { font-size:13px; font-weight:600; color:var(--steel); }
+  .sumcard .big { font-size:34px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.1; margin-top:6px; }
+  .sumcard .big small { font-size:14px; font-weight:600; color:var(--steel); margin-left:6px; }
+  .pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .pill { background:var(--tint); border-radius:999px; padding:4px 11px; font-size:14px; font-weight:700; }
+  .pill i { font-style:normal; color:var(--steel); font-weight:600; margin-left:4px; }
+  .pill.o { background:#FFF4D1; color:#5B4300; }
+  .edt { margin:0; padding:6px 12px; border:1.5px solid var(--ink); background:#fff; color:var(--ink); border-radius:8px; font-size:13px; font-weight:700; min-height:34px; }
+  button.cd { padding:0; font:inherit; color:var(--ink); }
+  button.cd.sel { box-shadow:0 0 0 3px var(--ink); }
+  .sheet { position:fixed; inset:0; z-index:15; display:flex; align-items:flex-end; justify-content:center; background:rgba(16,38,59,.55); }
+  .sheet .panel { background:var(--paper); width:100%; max-width:560px; max-height:92vh; overflow:auto; border-radius:18px 18px 0 0; border-top:8px solid var(--hv); padding:0 16px 22px; }
+  .sheet .ph { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 0 6px; position:sticky; top:0; background:var(--paper); }
+  .sheet .ph b { font-size:19px; }
+  .seg { display:flex; gap:6px; margin-top:12px; }
+  .seg button { flex:1; padding:11px 4px; border:1.5px solid var(--line); background:#fff; border-radius:10px; font-size:14px; font-weight:700; color:var(--ink); min-height:46px; }
+  .seg button[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .seg button:disabled { opacity:.45; }
+  .pick { display:flex; align-items:center; gap:14px; width:100%; text-align:left; background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:14px; margin-top:10px; font-size:17px; font-weight:700; color:var(--ink); min-height:64px; }
+  .pick small { display:block; font-size:13px; font-weight:400; color:var(--steel); }
+  #toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#0b1824; color:#fff; padding:12px 18px; border-radius:12px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; max-width:90%; text-align:center; z-index:20; }
   #toast.on { opacity:1; }
-  .rel { background:#fff; border:1px solid var(--line); border-radius:10px; padding:4px 10px 12px; margin-top:10px; }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 </style>
 </head>
 <body>
 
-<!-- ============ SETUP (first time only) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></symbol>
+  <symbol id="i-go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+</svg>
+
+<!-- ============ SETUP / PROFILE ============ -->
 <section id="setup" class="hide">
-  <div class="bar"><h1>First-time setup</h1></div>
+  <div class="bar"><h1>My details</h1></div>
   <div class="wrap">
     <div class="note">Enter your employee code and the last 4 digits of your mobile number, then tap "Fetch my data". Check your details: if something is wrong, correct it and tap Save. Your changes are saved on this phone and in the Google Sheet. After this, each leave only asks for the date, reason and time.</div>
     <label>Employee Code</label><input id="s_code" placeholder="e.g. MR-1729" autocapitalize="characters">
     <label>Last 4 digits of your mobile number</label>
     <div class="row"><div><input id="s_last4" inputmode="numeric" maxlength="4" placeholder="e.g. 5083"></div>
-      <div style="flex:0 0 140px"><button class="btn" id="s_fetch" style="margin:0;padding:12px;background:var(--pri)" onclick="fetchProfile()">Fetch my data</button></div></div>
+      <div style="flex:0 0 140px"><button class="btn" id="s_fetch" style="margin:0;padding:12px" onclick="fetchProfile()">Fetch my data</button></div></div>
     <label>Name of Applicant</label><input id="s_name">
     <label>Father's Name</label><input id="s_father">
     <label>Designation</label><input id="s_designation">
@@ -70,24 +198,34 @@
 
 <!-- ============ HOME ============ -->
 <section id="home" class="hide">
-  <div class="bar"><h1>Rescue 1122 &mdash; Leave</h1><button onclick="editProfile()">Profile</button></div>
-  <div class="wrap">
+  <header class="hero">
+    <div class="hero-top"><span class="brand">Rescue 1122</span><button class="ghost" onclick="editProfile()">Profile</button></div>
     <div class="who" id="who"></div>
-    <button class="big" onclick="openForm('casual_control')">Casual Leave (Control)<small>For control room staff</small></button>
-    <button class="big alt" onclick="openForm('casual_operational')">Casual Leave (Operational)<small>For operational staff</small></button>
-    <button class="big alt2" onclick="openForm('short')">Short Leave<small>2 short leaves allowed per month</small></button>
-    <button class="big alt3" onclick="openEc()">EC Saver<small>Save your EC numbers by type and date</small></button>
+    <div class="stripe"></div>
+  </header>
+  <div class="wrap">
+    <button class="ec-tile" onclick="openEc()">
+      <div class="t"><svg class="ic"><use href="#i-pulse"/></svg>EC Saver<svg class="ic go"><use href="#i-go"/></svg></div>
+      <div class="stats" id="ec_stats"></div>
+    </button>
+
+    <div class="tiles">
+      <button class="tile" onclick="openSheet('lsheet')"><span class="sq"><svg class="ic"><use href="#i-cal"/></svg></span><span><b>Leave</b><small>Casual leave form</small></span></button>
+      <button class="tile" onclick="openForm('short')"><span class="sq"><svg class="ic"><use href="#i-clock"/></svg></span><span><b>Short Leave</b><small>2 per month</small></span></button>
+    </div>
+    <div id="sumcards"></div>
+
     <h2>My requests</h2>
     <div id="mine"><div class="note">Loading...</div></div>
     <button class="btn sec" onclick="loadMine()">Refresh</button>
   </div>
 </section>
 
-<!-- ============ FORM ============ -->
+<!-- ============ LEAVE FORM ============ -->
 <section id="form" class="hide">
-  <div class="bar"><h1 id="f_title">Leave</h1><button onclick="show('home')">Close</button></div>
+  <div class="bar"><h1 id="f_title">Leave</h1><button class="ghost" onclick="show('home')">Close</button></div>
   <div class="wrap">
-    <div class="who" id="f_who"></div>
+    <div class="who-box" id="f_who"></div>
 
     <label id="l_from">Date</label><input type="date" id="f_from">
 
@@ -118,23 +256,49 @@
 
 <!-- ============ EC SAVER ============ -->
 <section id="ec" class="hide">
-  <div class="bar"><h1>EC Saver</h1><button onclick="show('home')">Close</button></div>
+  <div class="bar"><button class="ghost" onclick="show('home')" aria-label="Back to home">Back</button><h1>EC Saver</h1><button class="ghost" id="ec_sync" onclick="syncEc(true, true)">Sync</button></div>
+  <div class="status" id="ec_status"></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab_save" onclick="setTab('save')">Save EC</button>
+    <button class="tab" role="tab" id="tab_off" onclick="setTab('off')">Day off / Leave</button>
+    <button class="tab" role="tab" id="tab_rep" onclick="setTab('rep')">Report</button>
+  </div>
   <div class="wrap">
-    <label>Date</label><input type="date" id="ec_date" onchange="renderEc()">
-    <label>EC Type</label>
-    <select id="ec_type"><option value="">-- select EC type --</option></select>
-    <label>EC Number</label>
-    <input id="ec_num" inputmode="numeric" maxlength="12" placeholder="Enter EC number">
-    <button class="btn" onclick="saveEc()">Save</button>
-    <button class="btn sec" onclick="$('ec_num').value='';$('ec_num').focus()">Clear</button>
-    <h2 id="ec_title"></h2>
-    <div class="chips" id="ec_chips"></div>
-    <div id="ec_list"></div>
-    <div class="note">EC numbers are saved on this phone only. The same EC number cannot be saved twice in the same month.</div>
+
+    <div id="p_save">
+      <label for="ec_date">Date</label><input type="date" id="ec_date" onchange="renderEc()">
+      <label>EC Type</label><div class="chips" id="ec_chips"></div>
+      <label for="ec_num">EC Number</label>
+      <input class="bignum" id="ec_num" inputmode="numeric" maxlength="12" placeholder="Enter EC number" autocomplete="off">
+      <button class="btn hv" id="ec_save" onclick="saveEc()">Save EC</button>
+      <button class="btn sec" onclick="$('ec_num').value='';$('ec_num').focus()">Clear</button>
+      <div id="ec_day"></div>
+    </div>
+
+    <div id="p_off" class="hide">
+      <label for="off_date">Date</label><input type="date" id="off_date" onchange="renderEc()">
+      <label>Type</label><div class="chips two" id="off_chips"></div>
+      <button class="btn hv" id="off_save" onclick="saveOff()">Save</button>
+      <div id="off_day"></div>
+      <div class="note">A day with an EC cannot be saved as a day off or leave, and the other way round.</div>
+    </div>
+
+    <div id="p_rep" class="hide"></div>
   </div>
 </section>
 
-<div id="toast"></div>
+<div class="sheet hide" id="lsheet" onclick="if(event.target===this)closeSheet('lsheet')">
+  <div class="panel" role="dialog" aria-label="Choose leave form">
+    <div class="ph"><b>Casual leave</b><button class="ghost" style="background:var(--tint);color:var(--ink)" onclick="closeSheet('lsheet')">Close</button></div>
+    <button class="pick" onclick="closeSheet('lsheet');openForm('casual_control')"><span>Control<small>For control room staff</small></span></button>
+    <button class="pick" onclick="closeSheet('lsheet');openForm('casual_operational')"><span>Operational<small>For operational staff</small></span></button>
+  </div>
+</div>
+<div class="sheet hide" id="dsheet" onclick="if(event.target===this)closeSheet('dsheet')">
+  <div class="panel" role="dialog" aria-label="Day details" id="dpanel"></div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const API_URL = (window.CFG && CFG.API_URL) || '';
@@ -145,9 +309,14 @@ let curType = null;
 
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} }
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), Math.min(9000, 2600 + m.length * 45)); }
-function show(id) { ['setup','home','form','ec'].forEach(s => $(s).classList.toggle('hide', s !== id)); window.scrollTo(0, 0); if (id === 'home') { renderWho(); loadMine(); } }
+function show(id) {
+  ['setup','home','form','ec'].forEach(s => $(s).classList.toggle('hide', s !== id));
+  window.scrollTo(0, 0);
+  if (id === 'home') { renderWho(); renderHomeStats(); loadMine(); }
+}
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmtDate(d) { if (!d) return ''; const p = d.split('-'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : d; }
+function pktToday() { return new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 10); }
 
 function device() {
   let d = ls('device');
@@ -170,7 +339,7 @@ async function api(action, query, body) {
 }
 
 /* ---------- profile ---------- */
-let joining = '', joiningFor = '', snap = '';
+let joining = '', joiningFor = '', snap = '', fetchedFor = '', fetchedK4 = '';
 const pkey = p => [p.name, p.father, p.designation, p.place, p.status, p.contact].join('|');
 function setSelect(id, v) {
   const el = $(id);
@@ -193,6 +362,7 @@ async function fetchProfile() {
     $('s_designation').value = e.designation || ''; $('s_place').value = e.place || '';
     setSelect('s_status', e.status); $('s_contact').value = e.contact || '';
     joining = e.joining || ''; joiningFor = $('s_code').value; snap = pkey(readForm());
+    fetchedFor = $('s_code').value; fetchedK4 = last4;
     toast('Data loaded. Please check it, then tap Save');
   } catch (err) { toast(err.message); }
   b.disabled = false; b.textContent = 'Fetch my data';
@@ -202,16 +372,30 @@ async function saveProfile() {
   if (!p.code || !p.name || !p.designation) return toast('Employee code, name and designation are required');
   // the date of appointment belongs to the fetched employee only
   p.joining = joiningFor.toLowerCase() === p.code.toLowerCase() ? joining : '';
-  ls('profile', JSON.stringify(p));
-  const last4 = $('s_last4').value.trim();
-  if (/^\d{4}$/.test(last4) && pkey(p) !== snap) {
+  // keep the backup login (code + last 4 digits) only for the same employee
+  const old = profile() || {};
+  const same = old.code && old.code.toLowerCase() === p.code.toLowerCase();
+  p.k4 = same ? (old.k4 || '') : ''; p.verified = same ? !!old.verified : false;
+  const last4 = $('s_last4').value.trim(), has4 = /^\d{4}$/.test(last4);
+  if (has4) {
+    p.k4 = last4;
+    p.verified = fetchedFor.toLowerCase() === p.code.toLowerCase() && fetchedK4 === last4;
+  }
+  let msg;
+  if (has4 && pkey(p) !== snap) {
     const b = $('s_save'); b.disabled = true;
-    try { await api('update_employee', '', { code:p.code, last4, emp:p }); toast('Saved on this phone and in the Google Sheet'); }
-    catch (e) { toast('Saved on this phone only. Google Sheet was not updated: ' + e.message); }
+    try {
+      await api('update_employee', '', { code:p.code, last4, emp:p });
+      p.verified = true;
+      const nd = p.contact.replace(/\D/g, ''); if (nd.length >= 4) p.k4 = nd.slice(-4);   // the sheet now holds the new number
+      msg = 'Saved on this phone and in the Google Sheet';
+    } catch (e) { msg = 'Saved on this phone only. Google Sheet was not updated: ' + e.message; }
     b.disabled = false;
-  } else if (/^\d{4}$/.test(last4)) toast('Saved');
-  else toast('Saved on this phone only. To also update the Google Sheet, enter the last 4 digits of your mobile number');
-  show('home');
+  } else if (has4) msg = 'Saved';
+  else msg = 'Saved on this phone only. To also update the Google Sheet, enter the last 4 digits of your mobile number';
+  ls('profile', JSON.stringify(p));
+  toast(msg); show('home');
+  if (p.verified) syncEc(true);   // also brings back EC records after a new phone or reinstall
 }
 function editProfile() {
   const p = profile() || {};
@@ -223,10 +407,10 @@ function editProfile() {
 }
 function renderWho() {
   const p = profile(); if (!p) return;
-  $('who').innerHTML = '<b>' + esc(p.name) + '</b><div>' + esc(p.designation) + ' &middot; Code ' + esc(p.code) + '</div><div>' + esc(p.place) + '</div>';
+  $('who').innerHTML = '<b>' + esc(p.name) + '</b><span>' + esc(p.designation) + ' &middot; Code ' + esc(p.code) + '</span><span>' + esc(p.place) + '</span>';
 }
 
-/* ---------- form ---------- */
+/* ---------- leave form ---------- */
 function openForm(type) {
   curType = type;
   const p = profile(); if (!p) return show('setup');
@@ -241,7 +425,7 @@ function openForm(type) {
   $('g_shift').classList.toggle('hide', !op);
   ['f_from','f_reason','f_address','f_tfrom','f_tto','f_shift','r0n','r0d','r1n','r1d','r2n','r2d'].forEach(i => $(i).value = '');
   $('f_days').value = 1;
-  $('f_from').value = new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 10);
+  $('f_from').value = pktToday();
   show('form');
 }
 async function submitForm() {
@@ -259,7 +443,8 @@ async function submitForm() {
   }
   const btn = $('f_send'); btn.disabled = true; btn.textContent = 'Sending...';
   try {
-    await api('submit', '', { type:curType, emp:p, f, device:device() });
+    const emp = Object.assign({}, p); delete emp.k4; delete emp.verified;   // the backup login is never sent with a leave form
+    await api('submit', '', { type:curType, emp, f, device:device() });
     toast('Sent to PC'); show('home');
   } catch (e) { toast('Failed: ' + e.message); }
   btn.disabled = false; btn.textContent = 'Send to PC for printing';
@@ -287,59 +472,323 @@ async function delMine(id) {
   } catch (e) { toast('Could not delete: ' + e.message); }
 }
 
-/* ---------- EC saver (records stay on this phone) ---------- */
+/* ======================= EC Saver =======================
+   Records live on this phone and are backed up to the Google Sheet (tab "EC").
+   rec = { id, k:'ec'|'off', t:type, n:EC number, d:'YYYY-MM-DD', s:1 when backed up } */
 const EC_TYPES = ['RC', 'ME', 'FO', 'WR', 'RO', 'OO', 'REF'];
+const OFF_TYPES = ['DAY OFF', 'CASUAL LEAVE', 'MEDICAL LEAVE', 'POWER LEAVE', 'MARRIAGE LEAVE', 'PATERNITY LEAVE', 'NATIONAL DAY', 'DUTY CHANGE'];
+const OFF_SHORT = { 'DAY OFF':'DO', 'CASUAL LEAVE':'CL', 'MEDICAL LEAVE':'ML', 'POWER LEAVE':'PL', 'MARRIAGE LEAVE':'MR', 'PATERNITY LEAVE':'PT', 'NATIONAL DAY':'ND', 'DUTY CHANGE':'DC' };
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-function pktToday() { return new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 10); }
-function ecAll() { try { const a = JSON.parse(ls('ec_records') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-function ecStore(a) { const v = JSON.stringify(a); ls('ec_records', v); return ls('ec_records') === v; }
+let ecType = '', offType = '', ecTab = 'save', repYM = pktToday().slice(0, 7);
+const SYNC = { busy:false, err:'' };
 
-function openEc() {
-  const sel = $('ec_type');
-  if (sel.options.length === 1) EC_TYPES.forEach(t => sel.add(new Option(t, t)));
-  $('ec_date').max = pktToday();
-  $('ec_date').value = pktToday();
-  $('ec_num').value = '';
+function plusDays(n) { return new Date(Date.now() + 5 * 3600 * 1000 + n * 86400000).toISOString().slice(0, 10); }
+// this month and the 13 before it are kept; older records disappear by themselves
+function cutoff() { const [y, m] = pktToday().slice(0, 7).split('-').map(Number), i = y * 12 + (m - 1) - 13; return Math.floor(i / 12) + '-' + String(i % 12 + 1).padStart(2, '0') + '-01'; }
+const MAX_OFF_DAYS = 130;
+const nice = t => t.charAt(0) + t.slice(1).toLowerCase();
+const newId = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function normRec(r) {
+  if (!r || typeof r !== 'object') return null;
+  const d = String(r.d || r.date || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
+  const k = r.k === 'off' ? 'off' : 'ec', t = String(r.t || r.type || '');
+  if ((k === 'ec' ? EC_TYPES : OFF_TYPES).indexOf(t) < 0) return null;
+  const n = k === 'ec' ? String(r.n || r.num || '').replace(/\D/g, '') : '';
+  if (k === 'ec' && !n) return null;
+  return { id:String(r.id || newId()), k, t, n, d, s:r.s ? 1 : 0 };
+}
+function recsLoad() { try { const a = JSON.parse(ls('ec_records') || '[]'); const c = cutoff(); return Array.isArray(a) ? a.map(normRec).filter(r => r && r.d >= c) : []; } catch (e) { return []; } }
+function recsSave(a) { const v = JSON.stringify(a); ls('ec_records', v); return ls('ec_records') === v; }
+function delsLoad() { try { const a = JSON.parse(ls('ec_del') || '[]'); return Array.isArray(a) ? a.map(String) : []; } catch (e) { return []; } }
+function delsSave(a) { ls('ec_del', JSON.stringify(a)); }
+
+function renderHomeStats() {
+  const all = recsLoad(), t = pktToday(), ym = t.slice(0, 7);
+  const today = all.filter(r => r.k === 'ec' && r.d === t).length, month = all.filter(r => r.k === 'ec' && r.d.slice(0, 7) === ym).length;
+  const off = all.find(r => r.k === 'off' && r.d === t);
+  $('ec_stats').innerHTML = '<span class="st"><b>' + today + '</b>today</span><span class="st"><b>' + month + '</b>this month</span>' +
+    (off ? '<span class="st off">' + esc(nice(off.t)) + ' today</span>' : '');
+  renderSummaries(all);
+}
+function monthStats(all, ym) {
+  const recs = all.filter(r => r.d.slice(0, 7) === ym), ec = recs.filter(r => r.k === 'ec'), off = recs.filter(r => r.k === 'off');
+  return { n:recs.length, ec:ec.length, duty:new Set(ec.map(r => r.d)).size, off:off.length,
+    by:EC_TYPES.map(t => [t, ec.filter(r => r.t === t).length]).filter(x => x[1]),
+    offBy:[...new Set(off.map(r => r.t))].map(t => [t, off.filter(r => r.t === t).length]) };
+}
+function pillsHtml(st) {
+  return (st.by.map(x => '<span class="pill">' + x[0] + '<i>' + x[1] + '</i></span>').join('') +
+    st.offBy.map(x => '<span class="pill o">' + esc(nice(x[0])) + '<i>' + x[1] + '</i></span>').join('')) || '<span class="note">Nothing saved yet</span>';
+}
+function sumCard(all, ym, title, tag) {
+  const st = monthStats(all, ym), [y, m] = ym.split('-').map(Number);
+  return '<button class="sumcard" onclick="openEc(\'rep\',\'' + ym + '\')"><div class="h">' + esc(title) + '<span>' + esc(tag) + '</span></div>' +
+    '<div class="big">' + st.ec + '<small>EC &middot; ' + st.duty + ' duty days &middot; ' + st.off + ' off / leave</small></div>' +
+    '<div class="pills">' + pillsHtml(st) + '</div></button>';
+}
+function renderSummaries(all) {
+  const el = $('sumcards'); if (!el) return;
+  const t = pktToday(), ym = t.slice(0, 7), [y, m] = ym.split('-').map(Number), day = +t.slice(8), nd = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const pv = new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7), pm = +pv.slice(5);
+  let h = '';
+  if (day <= 5 && monthStats(all, pv).n) h += sumCard(all, pv, MONTHS[pm - 1] + ' summary', 'month closed');
+  h += sumCard(all, ym, MONTHS[m - 1] + (day > nd - 3 ? ' summary' : ' so far'), day > nd - 3 ? 'month ending' : 'tap for report');
+  el.innerHTML = h;
+}
+
+function buildChips() {
+  if ($('ec_chips').children.length) return;
+  $('ec_chips').innerHTML = EC_TYPES.map(t => '<button type="button" class="chip" data-t="' + t + '" aria-pressed="false" onclick="pickEc(\'' + t + '\')">' + t + '</button>').join('');
+  $('off_chips').innerHTML = OFF_TYPES.map(t => '<button type="button" class="chip" data-t="' + t + '" aria-pressed="false" onclick="pickOff(\'' + t + '\')">' + esc(nice(t)) + '</button>').join('');
+}
+function pickEc(t) { ecType = t; document.querySelectorAll('#ec_chips .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.t === t)); }
+function pickOff(t) { offType = t; document.querySelectorAll('#off_chips .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.t === t)); }
+
+function openEc(tab, ym) {
+  buildChips();
+  const t = pktToday();
+  $('ec_date').min = cutoff(); $('ec_date').max = t; $('ec_date').value = t;
+  $('off_date').min = cutoff(); $('off_date').max = plusDays(MAX_OFF_DAYS); $('off_date').value = t; $('ec_num').value = '';
+  repYM = ym || t.slice(0, 7);
+  setTab(tab || 'save'); show('ec'); renderEc(); syncEc(true);
+}
+function openSheet(id) { $(id).classList.remove('hide'); }
+function closeSheet(id) { $(id).classList.add('hide'); if (id === 'dsheet') SH.date = ''; }
+function setTab(t) {
+  ecTab = t;
+  [['save', 'p_save'], ['off', 'p_off'], ['rep', 'p_rep']].forEach(([k, p]) => {
+    $('tab_' + k).setAttribute('aria-selected', k === t); $(p).classList.toggle('hide', k !== t);
+  });
   renderEc();
-  show('ec');
 }
 
 function saveEc() {
-  const date = $('ec_date').value, type = $('ec_type').value, num = $('ec_num').value.replace(/\D/g, '');
+  const date = $('ec_date').value, num = $('ec_num').value.replace(/\D/g, '');
   if (!date) return toast('Select the date');
   if (date > pktToday()) return toast('The date cannot be in the future');
-  if (!type) return toast('Select the EC type');
+  if (date < cutoff()) return toast('Records older than 14 months are removed automatically');
+  if (!ecType) return toast('Select the EC type');
   if (!num) return toast('Enter the EC number');
-  const all = ecAll();
-  if (all.some(r => r.date.slice(0, 7) === date.slice(0, 7) && r.num === num)) return toast('This record is already saved');
-  all.push({ id:'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), type, num, date });
-  if (!ecStore(all)) return toast('Could not save on this phone');
-  $('ec_num').value = '';
-  toast('Saved');
-  renderEc();
+  const all = recsLoad();
+  const off = all.find(r => r.k === 'off' && r.d === date);
+  if (off) return toast('This date is saved as ' + nice(off.t) + '. Delete it in the Report tab to save an EC.');
+  if (all.some(r => r.k === 'ec' && r.d.slice(0, 7) === date.slice(0, 7) && r.n === num)) return toast('This record is already saved');
+  all.push({ id:newId(), k:'ec', t:ecType, n:num, d:date, s:0 });
+  if (!recsSave(all)) return toast('Could not save on this phone');
+  $('ec_num').value = ''; toast('Saved'); renderEc(); syncEc();
+}
+function saveOff() {
+  const date = $('off_date').value;
+  if (!date) return toast('Select the date');
+  if (!offType) return toast('Select the type');
+  if (date < cutoff()) return toast('Records older than 14 months are removed automatically');
+  if (date > plusDays(MAX_OFF_DAYS)) return toast('Choose a date within the next 4 months');
+  const all = recsLoad();
+  if (all.some(r => r.k === 'ec' && r.d === date)) return toast("Can't save: you were on duty on this day (an EC is saved on it)");
+  const ex = all.find(r => r.k === 'off' && r.d === date);
+  if (ex) return toast('This date is already saved as ' + nice(ex.t));
+  all.push({ id:newId(), k:'off', t:offType, n:'', d:date, s:0 });
+  if (!recsSave(all)) return toast('Could not save on this phone');
+  toast(nice(offType) + ' saved'); renderEc(); syncEc();
+}
+function delRec(id) {
+  const all = recsLoad(), r = all.find(x => x.id === id); if (!r) return;
+  if (!confirm('Delete ' + (r.k === 'ec' ? 'EC ' + r.n + ' (' + r.t + ')' : nice(r.t)) + ' on ' + fmtDate(r.d) + '?')) return;
+  if (!recsSave(all.filter(x => x.id !== id))) return toast('Could not delete');
+  if (r.s) { const d = delsLoad(); d.push(id); delsSave(d); }
+  toast('Deleted'); renderEc(); syncEc();
 }
 
-function delEc(id) {
-  const all = ecAll(), r = all.find(x => x.id === id); if (!r) return;
-  if (!confirm('Delete EC ' + r.num + ' (' + r.type + ')?')) return;
-  if (!ecStore(all.filter(x => x.id !== id))) return toast('Could not delete');
-  toast('Deleted'); renderEc();
+function recHtml(r) {
+  return '<div class="rec">' + (r.k === 'ec'
+    ? '<span class="rn">' + esc(r.n) + '</span><span class="rt">' + esc(r.t) + '</span>'
+    : '<span class="rn offl">' + esc(nice(r.t)) + '</span>') +
+    '<button class="edt" onclick="openDay(\'' + r.d + '\',\'' + esc(r.id) + '\')">Edit</button>' +
+    '<button class="del" onclick="delRec(\'' + esc(r.id) + '\')">Delete</button></div>';
 }
 
 function renderEc() {
-  const d = $('ec_date').value || pktToday(), ym = d.slice(0, 7);
-  const rows = ecAll().filter(r => r.date.slice(0, 7) === ym)
-    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? 1 : -1)));
-  $('ec_title').textContent = 'Saved in ' + MONTHS[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4) + ' \u2014 Total EC: ' + rows.length;
-  $('ec_chips').innerHTML = EC_TYPES.map(t => '<span class="chip">' + t + ' <b>' + rows.filter(r => r.type === t).length + '</b></span>').join('');
-  $('ec_list').innerHTML = rows.length ? rows.map(r =>
-    '<div class="req ecrow"><span class="n">' + esc(r.num) + '</span><span class="s">' + esc(r.type) + ' &middot; ' + fmtDate(r.date) +
-    '</span><button class="del" onclick="delEc(\'' + esc(r.id) + '\')">Delete</button></div>').join('')
-    : '<div class="note">No EC saved in this month yet.</div>';
+  const all = recsLoad();
+  const ed = $('ec_date').value, od = $('off_date').value;
+  const eRows = all.filter(r => r.d === ed);
+  $('ec_day').innerHTML = (eRows.some(r => r.k === 'off') ? '<div class="banner">This date is saved as ' + esc(nice(eRows.find(r => r.k === 'off').t)) + '. An EC cannot be saved on it.</div>' : '') +
+    (eRows.length ? '<div class="dh">Saved on ' + fmtDate(ed) + '</div>' + eRows.map(recHtml).join('') : '');
+  const oRows = all.filter(r => r.d === od);
+  $('off_day').innerHTML = oRows.length ? '<div class="dh">Already saved on ' + fmtDate(od) + '</div>' + oRows.map(recHtml).join('') : '';
+  if (ecTab === 'rep') renderReport(all);
+  if (SH.date) renderSheet();
+  renderBackup();
+  renderHomeStats();
 }
 
+/* ---------- report ---------- */
+function repMove(n) {
+  const [y, m] = repYM.split('-').map(Number), v = new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7);
+  if (v < cutoff().slice(0, 7)) return toast('Only the last 14 months are kept');
+  if (v > plusDays(MAX_OFF_DAYS).slice(0, 7)) return;
+  repYM = v; renderEc();
+}
+function renderReport(all) {
+  const ym = repYM, [y, m] = ym.split('-').map(Number);
+  const recs = all.filter(r => r.d.slice(0, 7) === ym);
+  const ec = recs.filter(r => r.k === 'ec'), off = recs.filter(r => r.k === 'off');
+  const byDay = {};
+  recs.forEach(r => { const d = +r.d.slice(8); const o = byDay[d] = byDay[d] || { ec:0, off:'' }; if (r.k === 'ec') o.ec++; else o.off = r.t; });
+  const duty = Object.values(byDay).filter(v => v.ec).length;
+
+  // magnitude by type: one hue, labelled bars
+  const counts = EC_TYPES.map(t => ec.filter(r => r.t === t).length), mx = Math.max(1, ...counts);
+  const bars = EC_TYPES.map((t, i) => '<div class="brow"><span class="bl">' + t + '</span><span class="bt"><span class="bf" style="width:' + (counts[i] / mx * 100) + '%"></span></span><span class="bv">' + counts[i] + '</span></div>').join('');
+
+  // calendar: Monday first, sequential tint by EC count
+  const first = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, nd = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const dmax = Math.max(1, ...Object.values(byDay).map(v => v.ec));
+  let cal = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => '<div class="wd">' + x + '</div>').join('');
+  for (let i = 0; i < first; i++) cal += '<div class="cd empty"></div>';
+  for (let d = 1; d <= nd; d++) {
+    const v = byDay[d] || { ec:0, off:'' }, lvl = v.ec ? Math.min(4, Math.ceil(4 * v.ec / dmax)) : 0;
+    const label = d + ' ' + MONTHS[m - 1] + (v.off ? ': ' + nice(v.off) : v.ec ? ': ' + v.ec + ' EC' : '');
+    const ds = ym + '-' + String(d).padStart(2, '0');
+    cal += '<button type="button" class="cd' + (v.off ? ' off' : lvl ? ' l' + lvl : '') + (ds === pktToday() ? ' today' : '') + (ds === SH.date ? ' sel' : '') + '" onclick="openDay(\'' + ds + '\')" aria-label="' + esc(label + '. Tap to open') + '"><i>' + d + '</i><b>' + (v.off ? OFF_SHORT[v.off] : (v.ec || '')) + '</b></button>';
+  }
+
+  // year overview
+  const yc = Array.from({ length:12 }, (_, i) => all.filter(r => r.k === 'ec' && r.d.slice(0, 7) === y + '-' + String(i + 1).padStart(2, '0')).length), ymx = Math.max(1, ...yc);
+  const year = yc.map((n, i) => '<div class="yc' + (i === m - 1 ? ' cur' : '') + '" aria-label="' + MONTHS[i] + ': ' + n + ' EC"><span class="yv">' + (n || '') + '</span><span class="yb" style="height:' + (n / ymx * 88) + 'px"></span>' + MONTHS[i].slice(0, 3) + '</div>').join('');
+
+  // records by date, newest first
+  const dates = [...new Set(recs.map(r => r.d))].sort().reverse();
+  const list = dates.length ? dates.map(d => '<div class="dh">' + new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday:'short', day:'2-digit', month:'short', timeZone:'UTC' }) + '</div>' +
+    recs.filter(r => r.d === d).map(recHtml).join('')).join('') : '<div class="note">Nothing saved in this month yet.</div>';
+
+  $('p_rep').innerHTML =
+    '<div class="nav"><button onclick="repMove(-1)" aria-label="Previous month">&lsaquo;</button><span class="m">' + MONTHS[m - 1] + ' ' + y + '</span><button onclick="repMove(1)" aria-label="Next month">&rsaquo;</button></div>' +
+    '<div class="sum"><div><b>' + ec.length + '</b>EC</div><div><b>' + duty + '</b>Duty days</div><div><b>' + off.length + '</b>Off / leave</div></div>' +
+    '<div class="pills">' + pillsHtml(monthStats(all, ym)) + '</div>' +
+    '<h2>EC by type</h2>' + bars +
+    '<h2>Calendar</h2><div class="note">Tap any date to see, edit or add records.</div><div class="cal">' + cal + '</div><div class="legend"><span>Darker means more EC</span><span class="lo">Day off / leave</span></div>' +
+    '<h2>' + y + ' by month</h2><div class="year">' + year + '</div>' +
+    '<h2>Records</h2>' + list;
+}
+
+/* ---------- day sheet: see, add and edit any date ---------- */
+const SH = { date:'', edit:null, mode:'ec', ec:'', off:'', num:'' };
+function openDay(d, editId) {
+  Object.assign(SH, { date:d, edit:null, mode:d > pktToday() ? 'off' : 'ec', ec:'', off:'', num:'' });
+  if (editId) {
+    const r = recsLoad().find(x => x.id === editId);
+    if (r) { SH.edit = r.id; SH.mode = r.k; if (r.k === 'ec') { SH.ec = r.t; SH.num = r.n; } else SH.off = r.t; }
+  }
+  openSheet('dsheet'); renderSheet();
+  if (editId) setTimeout(() => { const n = $('sh_num'); if (n) n.focus(); }, 60);
+}
+function shMode(m) { SH.mode = m; renderSheet(); }
+function shPick(t) { SH[SH.mode] = t; renderSheet(); }
+function shCancel() { SH.edit = null; SH.ec = ''; SH.off = ''; SH.num = ''; renderSheet(); }
+function renderSheet() {
+  if (!SH.date) return;
+  const all = recsLoad(), rows = all.filter(r => r.d === SH.date), future = SH.date > pktToday();
+  const title = new Date(SH.date + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'UTC' });
+  const old = SH.date < cutoff();
+  const chips = SH.mode === 'ec'
+    ? '<div class="chips">' + EC_TYPES.map(t => '<button type="button" class="chip" aria-pressed="' + (SH.ec === t) + '" onclick="shPick(\'' + t + '\')">' + t + '</button>').join('') + '</div>' +
+      '<label for="sh_num">EC number</label><input class="bignum" id="sh_num" inputmode="numeric" maxlength="12" placeholder="Enter EC number" autocomplete="off" value="' + esc(SH.num) + '" oninput="this.value=this.value.replace(/\\D/g,\'\');SH.num=this.value">'
+    : '<div class="chips two">' + OFF_TYPES.map(t => '<button type="button" class="chip" aria-pressed="' + (SH.off === t) + '" onclick="shPick(\'' + t + '\')">' + esc(nice(t)) + '</button>').join('') + '</div>';
+  const had = rows.some(r => r.k === 'off') ? 'This day is saved as ' + nice(rows.find(r => r.k === 'off').t) + '.' : '';
+  $('dpanel').innerHTML =
+    '<div class="ph"><b>' + esc(title) + '</b><button class="ghost" style="background:var(--tint);color:var(--ink)" onclick="closeSheet(\'dsheet\')">Close</button></div>' +
+    (rows.length ? rows.map(recHtml).join('') : '<div class="note">Nothing saved on this day.</div>') +
+    (old ? '<div class="banner">This date is older than 14 months and will be removed.</div>' :
+    '<h2>' + (SH.edit ? 'Edit this record' : 'Add to this day') + '</h2>' +
+    (SH.edit ? '' : '<div class="seg"><button type="button" aria-pressed="' + (SH.mode === 'ec') + '" ' + (future ? 'disabled' : '') + ' onclick="shMode(\'ec\')">EC</button><button type="button" aria-pressed="' + (SH.mode === 'off') + '" onclick="shMode(\'off\')">Day off / Leave</button></div>') +
+    (future ? '<div class="note">Future dates can only be marked as day off or leave.</div>' : '') +
+    chips +
+    '<button class="btn hv" onclick="shSave()">' + (SH.edit ? 'Update' : 'Save') + '</button>' +
+    (SH.edit ? '<button class="btn sec" onclick="shCancel()">Cancel edit</button>' : ''));
+}
+function shSave() {
+  const d = SH.date, all = recsLoad(), others = all.filter(r => r.d === d && r.id !== SH.edit);
+  if (d < cutoff()) return toast('Records older than 14 months are removed automatically');
+  let rec;
+  if (SH.mode === 'ec') {
+    const num = SH.num.replace(/\D/g, '');
+    if (d > pktToday()) return toast('An EC cannot be saved on a future date');
+    if (!SH.ec) return toast('Select the EC type');
+    if (!num) return toast('Enter the EC number');
+    const off = others.find(r => r.k === 'off');
+    if (off) return toast('This day is saved as ' + nice(off.t) + '. Delete it first to save an EC.');
+    if (all.some(r => r.id !== SH.edit && r.k === 'ec' && r.d.slice(0, 7) === d.slice(0, 7) && r.n === num)) return toast('This EC number is already saved in this month');
+    rec = { id:SH.edit || newId(), k:'ec', t:SH.ec, n:num, d, s:0 };
+  } else {
+    if (d > plusDays(MAX_OFF_DAYS)) return toast('Choose a date within the next 4 months');
+    if (!SH.off) return toast('Select the type');
+    if (others.some(r => r.k === 'ec')) return toast("Can't save: an EC is saved on this day. Delete it first.");
+    const ex = others.find(r => r.k === 'off');
+    if (ex) return toast('This day is already saved as ' + nice(ex.t) + '. Tap Edit on it to change.');
+    rec = { id:SH.edit || newId(), k:'off', t:SH.off, n:'', d, s:0 };
+  }
+  const next = SH.edit ? all.map(r => r.id === SH.edit ? rec : r) : all.concat([rec]);
+  if (!recsSave(next)) return toast('Could not save on this phone');
+  toast(SH.edit ? 'Updated' : 'Saved');
+  SH.edit = null; SH.ec = ''; SH.off = ''; SH.num = '';
+  renderEc(); syncEc();
+}
+
+/* ---------- backup to Google Sheet ---------- */
+function renderBackup() {
+  const el = $('ec_status'), p = profile(); if (!el) return;
+  const pend = recsLoad().filter(r => !r.s).length + delsLoad().length;
+  let cls = '', txt;
+  if (!p || !p.verified) { cls = 'off'; txt = 'Backup is off. Tap Back, open Profile, enter the last 4 digits of your mobile number, fetch your details and Save.'; }
+  else if (SYNC.busy) { cls = 'busy'; txt = 'Backing up to your Google Sheet...'; }
+  else if (SYNC.err) { cls = 'err'; txt = 'Backup failed: ' + SYNC.err + (pend ? ' (' + pend + ' waiting)' : ''); }
+  else if (pend) { cls = 'busy'; txt = pend + ' waiting to back up'; }
+  else txt = 'All records are backed up in your Google Sheet';
+  el.className = 'status ' + cls; el.textContent = txt;
+}
+async function syncEc(pull, manual) {
+  const p = profile();
+  if (!p || !p.verified || !p.k4) { renderBackup(); if (manual) toast('Backup is off. Save your profile with the last 4 mobile digits first.'); return false; }
+  if (SYNC.busy) return false;
+  SYNC.busy = true; SYNC.err = ''; renderBackup();
+  let added = 0, rejected = 0;
+  try {
+    const base = { code:p.code, last4:p.k4 };
+    for (;;) {                                   // push what is waiting, in small batches
+      const up = recsLoad().filter(r => !r.s).slice(0, 8), del = delsLoad().slice(0, 20);
+      if (!up.length && !del.length) break;
+      const j = await api('ec_sync', '', Object.assign({}, base, { up:up.map(r => ({ id:r.id, k:r.k, t:r.t, n:r.n, d:r.d })), del }));
+      const ids = new Set(up.map(r => r.id)), bad = new Set(j.rejected || []);
+      if (bad.size) rejected += bad.size;
+      recsSave(recsLoad().filter(r => !bad.has(r.id)).map(r => ids.has(r.id) ? Object.assign({}, r, { s:1 }) : r));
+      delsSave(delsLoad().filter(i => del.indexOf(i) < 0));
+    }
+    if (pull) {                                   // bring back anything this phone does not have
+      const j = await api('ec_sync', '', Object.assign({}, base, { pull:1 }));
+      const srv = new Map((j.list || []).map(normRec).filter(Boolean).map(r => [r.id, r]));
+      const gone = new Set(delsLoad()), cur = recsLoad(), have = new Set(cur.map(r => r.id));
+      // what is saved in the sheet wins for records already backed up (edited or deleted on another phone)
+      const merged = cur.filter(r => !r.s || srv.has(r.id)).map(r => r.s ? Object.assign({}, srv.get(r.id), { s:1 }) : r);
+      const extra = [...srv.values()].filter(r => !have.has(r.id) && !gone.has(r.id)).map(r => Object.assign({}, r, { s:1 }));
+      recsSave(merged.concat(extra)); added = extra.length;
+    }
+  } catch (e) {
+    SYNC.err = e.message;
+    if (/do not match/.test(e.message)) { const q = profile(); if (q) { q.verified = false; ls('profile', JSON.stringify(q)); } SYNC.err = ''; }
+  }
+  SYNC.busy = false;
+  renderEc();
+  if (rejected) toast(rejected + ' record' + (rejected > 1 ? 's were' : ' was') + ' not accepted and removed');
+  else if (added) toast(added + ' record' + (added > 1 ? 's' : '') + ' restored from your Google Sheet');
+  else if (manual) toast(SYNC.err ? 'Backup failed: ' + SYNC.err : 'Backup is up to date');
+  return !SYNC.err;
+}
+
+$('ec_num').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+
 /* ---------- start ---------- */
-if (profile()) show('home'); else show('setup');
+if (profile()) { show('home'); syncEc(true); } else show('setup');
 setInterval(() => { if (!$('home').classList.contains('hide')) loadMine(); }, 20000);
 </script>
 </body>
