@@ -26,6 +26,9 @@ jobs:
       - name: Add Android project
         run: npx cap add android
 
+      - name: App icon and function icons
+        run: python3 android-res/add_icons.py
+
       # Same signing key and a rising version number on every build, so a new APK
       # installs over the old app (no uninstall, saved data stays on the phone).
       - name: Fixed signing key and version number
