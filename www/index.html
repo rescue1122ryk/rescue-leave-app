@@ -164,6 +164,19 @@
   #toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#0a2a1f; color:#fff; padding:12px 18px; border-radius:12px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; max-width:90%; text-align:center; z-index:20; }
   #toast.on { opacity:1; }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+  .nbtn { display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-top:10px; color:var(--ink); font-size:16px; font-weight:800; min-height:56px; }
+  .nbtn .sub { display:block; font-size:13px; font-weight:400; color:var(--steel); }
+  .nbtn .nb { margin-left:auto; min-width:28px; height:28px; border-radius:14px; background:var(--hv); color:var(--ink); font-size:15px; font-weight:800; display:none; align-items:center; justify-content:center; padding:0 8px; }
+  .nbtn.has { border-left:8px solid var(--hv); } .nbtn.has .nb { display:flex; }
+  .ntc { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; }
+  .ntc.new { border-left:6px solid var(--hv); }
+  .ntc .mt { font-size:13px; color:var(--steel); display:flex; flex-wrap:wrap; gap:4px 10px; }
+  .ntc .tx { font-size:16px; margin-top:6px; white-space:pre-wrap; word-break:break-word; }
+  .tg { font-size:12px; font-weight:800; border-radius:8px; padding:1px 8px; background:var(--hv); color:var(--ink); }
+  .tg.p { background:var(--ink); color:#fff; }
+  .lt { width:100%; border-collapse:collapse; font-size:14px; margin-top:4px; }
+  .lt th, .lt td { text-align:right; padding:6px 4px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
+  .lt th:first-child, .lt td:first-child { text-align:left; font-weight:600; } .lt th { color:var(--steel); font-weight:600; }
   .foot { text-align:center; font-size:13px; color:var(--steel); padding:18px 16px 28px; line-height:1.6; }
   .foot b { color:var(--ink); }
 </style>
@@ -174,6 +187,7 @@
   <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/></symbol>
   <symbol id="i-go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
 </svg>
 
@@ -212,6 +226,7 @@
       <div class="stats" id="ec_stats"></div>
     </button>
 
+    <button class="nbtn" id="nbtn" onclick="openNotices()"><svg class="ic"><use href="#i-bell"/></svg><span>Notice board<span class="sub" id="nsub">Messages from the office</span></span><span class="nb" id="nbadge">0</span></button>
     <div class="tiles">
       <button class="tile" onclick="openSheet('lsheet')"><span class="sq"><svg class="ic"><use href="#i-cal"/></svg></span><span><b>Leave</b><small>Casual leave form</small></span></button>
       <button class="tile" onclick="openForm('short')"><span class="sq"><svg class="ic"><use href="#i-clock"/></svg></span><span><b>Short Leave</b><small>2 per month</small></span></button>
@@ -223,6 +238,12 @@
     <button class="btn sec" onclick="loadMine()">Refresh</button>
   </div>
   <div class="foot">Developed by <b>Shahid Jamil</b><br>Version <span class="ver">__BUILD__</span></div>
+</section>
+
+<!-- ============ NOTICES ============ -->
+<section id="notices" class="hide">
+  <div class="bar"><button class="ghost" onclick="show('home')" aria-label="Back to home">Back</button><h1>Notice board</h1><button class="ghost" onclick="loadNotices(true)">Refresh</button></div>
+  <div class="wrap" id="nlist"></div>
 </section>
 
 <!-- ============ LEAVE FORM ============ -->
@@ -314,9 +335,9 @@ let curType = null;
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} }
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), Math.min(9000, 2600 + m.length * 45)); }
 function show(id) {
-  ['setup','home','form','ec'].forEach(s => $(s).classList.toggle('hide', s !== id));
+  ['setup','home','form','ec','notices'].forEach(s => $(s).classList.toggle('hide', s !== id));
   window.scrollTo(0, 0);
-  if (id === 'home') { renderWho(); renderHomeStats(); loadMine(); }
+  if (id === 'home') { renderWho(); renderHomeStats(); loadMine(); loadNotices(); }
 }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmtDate(d) { if (!d) return ''; const p = d.split('-'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : d; }
@@ -633,6 +654,14 @@ function repMove(n) {
   if (v > plusDays(MAX_OFF_DAYS).slice(0, 7)) return;
   repYM = v; renderEc();
 }
+function leaveCount(all, ym) {
+  const offs = all.filter(r => r.k === 'off');
+  if (!offs.length) return '<h2>Day off and leave count</h2><div class="note">No day off or leave saved yet.</div>';
+  const types = OFF_TYPES.filter(t => offs.some(r => r.t === t));
+  const rows = types.map(t => '<tr><td>' + esc(nice(t)) + '</td><td>' + offs.filter(r => r.t === t && r.d.slice(0, 7) === ym).length + '</td><td>' + offs.filter(r => r.t === t).length + '</td></tr>').join('');
+  return '<h2>Day off and leave count</h2><table class="lt"><tr><th></th><th>' + MONTHS[+ym.slice(5) - 1].slice(0, 3) + '</th><th>Last 14 months</th></tr>' + rows +
+    '<tr><td>Total</td><td><b>' + offs.filter(r => r.d.slice(0, 7) === ym).length + '</b></td><td><b>' + offs.length + '</b></td></tr></table>';
+}
 function renderReport(all) {
   const ym = repYM, [y, m] = ym.split('-').map(Number);
   const recs = all.filter(r => r.d.slice(0, 7) === ym);
@@ -671,6 +700,7 @@ function renderReport(all) {
     '<div class="sum"><div><b>' + ec.length + '</b>EC</div><div><b>' + duty + '</b>Duty days</div><div><b>' + off.length + '</b>Off / leave</div></div>' +
     '<div class="pills">' + pillsHtml(monthStats(all, ym)) + '</div>' +
     '<h2>EC by type</h2>' + bars +
+    leaveCount(all, ym) +
     '<h2>Calendar</h2><div class="note">Tap any date to see, edit or add records.</div><div class="cal">' + cal + '</div><div class="legend"><span>Darker means more EC</span><span class="lo">Day off / leave</span></div>' +
     '<h2>' + y + ' by month</h2><div class="year">' + year + '</div>' +
     '<h2>Records</h2>' + list;
@@ -739,6 +769,41 @@ function shSave() {
   renderEc(); syncEc();
 }
 
+/* ---------- notice board ---------- */
+let NOTES = [];
+function noteAuth() { const p = profile(); return p && p.verified && p.k4 ? { code:p.code, last4:p.k4 } : null; }
+function renderNoteBadge() {
+  const n = NOTES.filter(x => !x.read).length, b = $('nbtn'); if (!b) return;
+  b.classList.toggle('has', n > 0); $('nbadge').textContent = n;
+  $('nsub').textContent = n ? n + ' new ' + (n > 1 ? 'notices' : 'notice') : (NOTES.length ? 'No new notices' : 'Messages from the office');
+}
+async function loadNotices(manual, read) {
+  const a = noteAuth();
+  if (!a) { if (manual) renderNotices(); return; }
+  try {
+    const j = await api('notices', '', Object.assign({}, a, read ? { read } : {}));
+    NOTES = j.list || [];
+  } catch (e) { if (manual) toast('Could not load: ' + e.message); }
+  renderNoteBadge();
+  if (!$('notices').classList.contains('hide')) renderNotices();
+}
+function renderNotices() {
+  const el = $('nlist');
+  if (!noteAuth()) { el.innerHTML = '<div class="note">Notices need your verified profile. Tap Back, open Profile, enter the last 4 digits of your mobile number, fetch your details and Save.</div>'; return; }
+  el.innerHTML = NOTES.length ? NOTES.map(n =>
+    '<div class="ntc' + (NEWIDS.has(n.id) ? ' new' : '') + '"><div class="mt">' + (NEWIDS.has(n.id) ? '<span class="tg">NEW</span>' : '') + (n.personal ? '<span class="tg p">For you</span>' : '') +
+    '<span>From ' + esc(n.from) + '</span><span>' + esc(fmtDate(n.created.slice(0, 10)) + ' ' + n.created.slice(11, 16)) + '</span></div><div class="tx">' + esc(n.text) + '</div></div>').join('')
+    : '<div class="note">No notices yet.</div>';
+}
+let NEWIDS = new Set();
+async function openNotices() {
+  show('notices');
+  await loadNotices(true);
+  NEWIDS = new Set(NOTES.filter(x => !x.read).map(x => x.id));
+  renderNotices();
+  if (NEWIDS.size) loadNotices(false, [...NEWIDS]);      // tells the office these were read
+}
+
 /* ---------- backup to Google Sheet ---------- */
 function renderBackup() {
   const el = $('ec_status'), p = profile(); if (!el) return;
@@ -793,7 +858,7 @@ $('ec_num').addEventListener('input', e => { e.target.value = e.target.value.rep
 
 /* ---------- start ---------- */
 if (profile()) { show('home'); syncEc(true); } else show('setup');
-setInterval(() => { if (!$('home').classList.contains('hide')) loadMine(); }, 20000);
+setInterval(() => { if (!$('home').classList.contains('hide')) { loadMine(); loadNotices(); } }, 20000);
 </script>
 </body>
 </html>
