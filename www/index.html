@@ -240,6 +240,10 @@
   <div class="foot">Developed by <b>Shahid Jamil</b><br>Version <span class="ver">__BUILD__</span></div>
 </section>
 
+<div class="sheet hide" id="npop" style="z-index:30">
+  <div class="panel" role="alertdialog" aria-labelledby="npt" id="npanel"></div>
+</div>
+
 <!-- ============ NOTICES ============ -->
 <section id="notices" class="hide">
   <div class="bar"><button class="ghost" onclick="show('home')" aria-label="Back to home">Back</button><h1>Notice board</h1><button class="ghost" onclick="loadNotices(true)">Refresh</button></div>
@@ -780,12 +784,14 @@ function renderNoteBadge() {
 async function loadNotices(manual, read) {
   const a = noteAuth();
   if (!a) { if (manual) renderNotices(); return; }
+  let ok = false;
   try {
     const j = await api('notices', '', Object.assign({}, a, read ? { read } : {}));
-    NOTES = j.list || [];
+    NOTES = j.list || []; ok = true;
   } catch (e) { if (manual) toast('Could not load: ' + e.message); }
   renderNoteBadge();
   if (!$('notices').classList.contains('hide')) renderNotices();
+  if (ok) maybePopup();
 }
 function renderNotices() {
   const el = $('nlist');
@@ -795,7 +801,25 @@ function renderNotices() {
     '<span>From ' + esc(n.from) + '</span><span>' + esc(fmtDate(n.created.slice(0, 10)) + ' ' + n.created.slice(11, 16)) + '</span></div><div class="tx">' + esc(n.text) + '</div></div>').join('')
     : '<div class="note">No notices yet.</div>';
 }
-let NEWIDS = new Set();
+let NEWIDS = new Set(), NPOP = false;
+// a new notice pops up as soon as the home screen is showing; OK marks it as read for the office
+function maybePopup() {
+  if (NPOP || $('home').classList.contains('hide')) return;
+  const un = NOTES.filter(x => !x.read), n = un[0]; if (!n) return;
+  NPOP = true;
+  $('npanel').innerHTML = '<div class="ph"><b id="npt">New notice' + (un.length > 1 ? ' (1 of ' + un.length + ')' : '') + '</b></div>' +
+    '<div class="ntc new"><div class="mt">' + (n.personal ? '<span class="tg p">For you</span>' : '') + '<span>From ' + esc(n.from) + '</span><span>' +
+    esc(fmtDate(n.created.slice(0, 10)) + ' ' + n.created.slice(11, 16)) + '</span></div><div class="tx">' + esc(n.text) + '</div></div>' +
+    '<button class="btn hv" id="nok" onclick="popOk(\'' + n.id + '\')">OK, I have read it</button>';
+  $('npop').classList.remove('hide');
+  setTimeout(() => $('nok') && $('nok').focus(), 50);
+}
+async function popOk(id) {
+  $('npop').classList.add('hide'); NPOP = false;
+  const n = NOTES.find(x => x.id === id); if (n) n.read = true;
+  renderNoteBadge();
+  await loadNotices(false, [id]);
+}
 async function openNotices() {
   show('notices');
   await loadNotices(true);
